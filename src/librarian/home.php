@@ -32,6 +32,9 @@
 			<a href="overdue_books.php">
 				<input type="button" value="View overdue books" />
 			</a><br /><br />
+			<a href="borrowing_history.php">
+				<input type="button" value="Borrowing History" />
+            </a><br /><br />
 		</div>
 	</body>
 </html>
