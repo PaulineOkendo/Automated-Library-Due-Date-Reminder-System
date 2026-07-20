@@ -3,6 +3,7 @@
 	require "../message_display.php";
 	require "verify_member.php";
 	require "header_member.php";
+	require "../notifications_helper.php";
 ?>
 
 <html>
@@ -15,7 +16,7 @@
 	<body>
 	
 		<?php
-			$query = $con->prepare("SELECT book_isbn FROM book_issue_log WHERE member = ?;");
+			$query = $con->prepare("SELECT book_isbn FROM book_issue_log WHERE member = ? AND return_date IS NULL;");
 			$query->bind_param("s", $_SESSION['username']);
 			$query->execute();
 			$result = $query->get_result();
@@ -60,7 +61,7 @@
 						echo "<td>".$isbn."</td>";
 						for($j=0; $j<3; $j++)
 							echo "<td>".$innerRow[$j]."</td>";
-						$query = $con->prepare("SELECT due_date FROM book_issue_log WHERE member = ? AND book_isbn = ?;");
+						$query = $con->prepare("SELECT due_date FROM book_issue_log WHERE member = ? AND book_isbn = ? AND return_date IS NULL;");
 						$query->bind_param("ss", $_SESSION['username'], $isbn);
 						$query->execute();
 						echo "<td>".mysqli_fetch_array($query->get_result())[0]."</td>";
@@ -76,10 +77,12 @@
 			{
 				$books = 0;
 				for($i=0; $i<$rows; $i++)
+				{
 					if(isset($_POST['cb_book'.$i]))
 					{
-						$query = $con->prepare("SELECT due_date FROM book_issue_log WHERE member = ? AND book_isbn = ?;");
-						$query->bind_param("ss", $_SESSION['username'], $_POST['cb_book'.$i]);
+						$isbn_selected = $_POST['cb_book'.$i];
+						$query = $con->prepare("SELECT due_date FROM book_issue_log WHERE member = ? AND book_isbn = ? AND return_date IS NULL;");
+						$query->bind_param("ss", $_SESSION['username'], $isbn_selected);
 						$query->execute();
 						$due_date = mysqli_fetch_array($query->get_result())[0];
 						
@@ -88,18 +91,28 @@
 						$query->execute();
 						$days = (int)mysqli_fetch_array($query->get_result())[0];
 						
-						$query = $con->prepare("DELETE FROM book_issue_log WHERE member = ? AND book_isbn = ?;");
-						$query->bind_param("ss", $_SESSION['username'], $_POST['cb_book'.$i]);
-						if(!$query->execute()) {
+						$query = $con->prepare("UPDATE book_issue_log SET return_date = CURDATE() WHERE member = ? AND book_isbn = ? AND return_date IS NULL");
+						$query->bind_param("ss", $_SESSION['username'], $isbn_selected);
+						if(!$query->execute())
+						{
 							error_log("Failed to return book: " . $con->error);
 							echo error_without_field("ERROR: Couldn't return the books. Please check logs.");
+							continue;
 						}
+						
+						// Remove old Book Request notification
+						$query = $con->prepare("DELETE FROM notifications WHERE username = ? AND notification_type = 'Book Request'");
+						$query->bind_param("s", $_SESSION['username']);
+						$query->execute();
+						// Add return notification
+						echo "Reached  addNotification<br>";
+						addNotification($con, $_SESSION['username'], "You have successfully returned your borrowed Book.", "Book Return");
 						
 						if($days > 0)
 						{
 							$penalty = 5*$days;
 							$query = $con->prepare("SELECT price FROM book WHERE isbn = ?;");
-							$query->bind_param("s", $_POST['cb_book'.$i]);
+							$query->bind_param("s", $isbn_selected);
 							$query->execute();
 							$price = mysqli_fetch_array($query->get_result())[0];
 							if($price < $penalty)
@@ -108,18 +121,18 @@
 							$query->bind_param("ds", $penalty, $_SESSION['username']);
 							$query->execute();
 							echo '<script>
-									document.getElementById("error").innerHTML += "A penalty of Rs. '.$penalty.' was charged for keeping book '.$_POST['cb_book'.$i].' for '.$days.' days after the due date.<br />";
-									document.getElementById("error-message").style.display = "block";
-								</script>';
+								document.getElementById("error").innerHTML += "A penalty of Rs. '.$penalty.' was charged for keeping book '.$isbn_selected.' for '.$days.' days after the due date.<br />";
+								document.getElementById("error-message").style.display = "block";
+							</script>';
 						}
 						$books++;
 					}
+				}
 				if($books > 0)
 				{
 					echo '<script>
-							document.getElementById("success").innerHTML = "Successfully returned '.$books.' books";
-							document.getElementById("success-message").style.display = "block";
-						</script>';
+						document.getElementById("success-message").style.display = "block";
+					</script>';
 					$query = $con->prepare("SELECT balance FROM member WHERE username = ?;");
 					$query->bind_param("s", $_SESSION['username']);
 					$query->execute();

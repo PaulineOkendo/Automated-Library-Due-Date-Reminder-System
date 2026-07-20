@@ -71,8 +71,19 @@
 						$resultRow = mysqli_fetch_array($query->get_result());
 						$member = $resultRow[0];
 						$isbn = $resultRow[1];
-						$query = $con->prepare("INSERT INTO book_issue_log(member, book_isbn) VALUES(?, ?);");
-						$query->bind_param("ss", $member, $isbn); 
+						//Issue date
+						$issueDate = date("Y-m-d");
+						//Get borrowing period from library_settings
+						$querySettings = $con->prepare("SELECT setting_value FROM library_settings WHERE setting_name = 'borrowing_period_days'");
+						$querySettings->execute();
+						$resultSettings = $querySettings->get_result();
+						$rowSettings = $resultSettings->fetch_assoc();
+						$borrowingPeriod = (int)$rowSettings['setting_value'];
+						//Calculate due date
+						$dueDate = date("Y-m-d", strtotime("+{$borrowingPeriod} days"));
+						// Save borrowing record
+						$query = $con->prepare("INSERT INTO book_issue_log(member, book_isbn, issue_date, due_date, return_date) VALUES(?, ?, ?, ?, NULL)");
+						$query->bind_param("ssss", $member, $isbn, $issueDate, $dueDate); 
 						if(!$query->execute()) {
 							error_log("Failed to issue book: " . $con->error);
 							echo error_without_field("ERROR: Couldn't issue book. Please check logs.");
@@ -90,7 +101,7 @@
 						$query->execute();
 						$title = mysqli_fetch_array($query->get_result())[0];
 						
-						$query = $con->prepare("SELECT due_date FROM book_issue_log WHERE member = ? AND book_isbn = ?;");
+						$query = $con->prepare("SELECT due_date FROM book_issue_log WHERE member = ? AND book_isbn = ? AND return_date IS NULL");
 						$query->bind_param("ss", $member, $isbn);
 						$query->execute();
 						$due_date = mysqli_fetch_array($query->get_result())[0];

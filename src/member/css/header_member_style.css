@@ -99,7 +99,6 @@ header a{
 
 .dropdown {
     position: relative;
-    display: inline-block;
 	float: right;
 	margin-right: 5%;
 }
