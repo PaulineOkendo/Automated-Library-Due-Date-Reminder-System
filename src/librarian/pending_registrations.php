@@ -73,8 +73,8 @@
 						$query->execute();
 						$row = mysqli_fetch_array($query->get_result());
 						
-						$query = $con->prepare("INSERT INTO member(username, password, name, email, balance) VALUES(?, ?, ?, ?, ?);");
-						$query->bind_param("ssssd", $username, $row[1], $row[2], $row[3], $row[4]);
+						$query = $con->prepare("INSERT INTO member(username, password, name, email, phone, balance) VALUES(?, ?, ?, ?, ?, ?);");
+						$query->bind_param("sssssd", $username, $row['password'], $row['name'], $row['email'], $row['phone'], $row['balance']);
 						if(!$query->execute()) {
 							error_log("Failed to insert new member: " . $con->error);
 							echo error_without_field("ERROR: Couldn't insert values. Please check logs.");
