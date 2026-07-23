@@ -16,7 +16,8 @@
 					  FROM book_issue_log I 
 					  JOIN member M ON I.member = M.username 
 					  JOIN book B ON I.book_isbn = B.isbn 
-					  WHERE I.due_date < CURRENT_DATE 
+					  WHERE I.due_date < CURRENT_DATE
+					  AND I.return_date IS NULL 
 					  ORDER BY days_overdue DESC";
 			$result = mysqli_query($con, $query);
 			

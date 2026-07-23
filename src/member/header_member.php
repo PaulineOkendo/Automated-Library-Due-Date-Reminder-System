@@ -36,29 +36,44 @@ $balance = (int)$query->get_result()->fetch_array()[0];
         </a>
     </div>
 
-    <!-- Notification Bell -->
+    <!-- User + Notification -->
     <div class="dropdown" style="float:right; margin-top:15px; margin-right:20px;">
 
-        <button id="notificationBell" class="dropbtn" style="font-size:20px; cursor:pointer;">
-            🔔
-            <?php if($unread > 0){ ?>
-                <span style="
-                    background:red;
-                    color:white;
-                    border-radius:50%;
-                    padding:2px 7px;
-                    font-size:12px;
-                    vertical-align:top;">
-                    <?php echo $unread; ?>
-                </span>
-            <?php } ?>
+        <button id="notificationBell" class="dropbtn">
+
+            <span class="user-name">
+                <?php echo $_SESSION['username']; ?>
+            </span>
+
+            <span class="bell-area">
+                🔔
+
+                <?php if($unread > 0){ ?>
+                    <span class="badge">
+                        <?php echo $unread; ?>
+                    </span>
+                <?php } ?>
+
+            </span>
+
         </button>
 
         <div class="dropdown-content" style="width:350px; max-height:350px; overflow-y:auto;">
 
+            <a>
+                <?php echo "Balance: $".$balance; ?>
+            </a>
+
+            <a href="my_books.php">My Books</a>
+
+            <hr>
+
             <?php
+
             if($notifications->num_rows == 0){
+
                 echo "<a>No notifications</a>";
+
             }else{
 
                 while($row = $notifications->fetch_assoc()){
@@ -77,26 +92,10 @@ $balance = (int)$query->get_result()->fetch_array()[0];
                 }
 
             }
+
             ?>
 
-        </div>
-
-    </div>
-
-    <!-- User Menu -->
-    <div class="dropdown">
-
-        <button class="dropbtn">
-            <p id="librarian-name"><?php echo $_SESSION['username']; ?></p>
-        </button>
-
-        <div class="dropdown-content">
-
-            <a>
-                <?php echo "Balance: $".$balance; ?>
-            </a>
-
-            <a href="my_books.php">My Books</a>
+            <hr>
 
             <a href="../logout.php">Logout</a>
 
@@ -105,22 +104,25 @@ $balance = (int)$query->get_result()->fetch_array()[0];
     </div>
 
 </header>
+
 <script>
-document.getElementById("notificationBell").addEventListener("click", function () {
+
+document.getElementById("notificationBell").addEventListener("click", function(){
 
     fetch("mark_notifications_read.php")
-        .then(response => response.text())
-        .then(data => {
+    .then(response => response.text())
+    .then(data => {
 
-            // Hide the unread badge immediately
-            const badge = document.querySelector(".dropbtn span");
-            if (badge) {
-                badge.style.display = "none";
-            }
+        const badge = document.querySelector(".badge");
 
-        });
+        if(badge){
+            badge.style.display = "none";
+        }
+
+    });
 
 });
+
 </script>
 
 </body>
