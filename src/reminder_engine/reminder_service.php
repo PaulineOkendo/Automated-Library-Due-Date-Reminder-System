@@ -27,7 +27,7 @@ class ReminderService
             INNER JOIN member M
                 ON I.member = M.username
             INNER JOIN book B
-                ON I.book_isbn = B.isbn
+                ON I.book_isbn = B.isbn WHERE I.return_date IS NULL
             ORDER BY I.due_date ASC
         ";
 

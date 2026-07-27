@@ -8,10 +8,14 @@
 
 <?php
 // Get unread notification count
-$query = $con->prepare("SELECT COUNT(*) FROM notifications WHERE username = ? AND is_read = 0");
+$query = $con->prepare("SELECT COUNT(*) AS total FROM notifications WHERE username = ? AND is_read = 0");
 $query->bind_param("s", $_SESSION['username']);
 $query->execute();
-$unread = $query->get_result()->fetch_row()[0];
+$result = $query->get_result();
+$row = $result->fetch_assoc();
+$unread = (int)$row['total'];
+// TEMPORARY DEBUG
+echo "<div style='position:fixed; top:5px; left:5px; padding:5px;z-index:9999'> Unread = $unread </div>";
 
 // Get latest notifications
 $query = $con->prepare("SELECT * FROM notifications WHERE username = ? ORDER BY created_at DESC LIMIT 10");

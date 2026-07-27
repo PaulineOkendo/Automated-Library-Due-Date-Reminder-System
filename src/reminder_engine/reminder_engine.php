@@ -40,19 +40,23 @@ foreach ($books as $book)
     // Should reminder be sent today?
     if (!$rules->shouldSendReminder($daysLeft))
     {
+        echo "Skipped because reminder rule does not match.<br>";
         $skipped++;
         continue;
     }
 
     // Reminder type
     $type = $rules->getReminderType($daysLeft);
+    echo "Reminder Type: {$type}<br>";
 
     // Already sent today?
     if ($logger->reminderAlreadySent($book['issue_id'], $type))
     {
+        echo "Skipped because reminder was already sent today.<br>";
         $skipped++;
         continue;
     }
+    echo "Proceeding to send reminder...<br>";
 
     // Subject
     $subject = "Library Book Reminder";
