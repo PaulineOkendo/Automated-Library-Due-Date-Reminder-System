@@ -105,7 +105,7 @@
 						$query->bind_param("s", $_SESSION['username']);
 						$query->execute();
 						// Add return notification
-						echo "Reached  addNotification<br>";
+						// echo "reached addNotification";
 						addNotification($con, $_SESSION['username'], "You have successfully returned your borrowed Book.", "Book Return");
 						
 						if($days > 0)

@@ -35,6 +35,9 @@
 			<a href="borrowing_history.php">
 				<input type="button" value="Borrowing History" />
             </a><br /><br />
+			<a href="due_date_reports.php">
+				<input type="button" value="Due Date Reports" />
+            </a><br /><br /> 
 		</div>
 	</body>
 </html>
