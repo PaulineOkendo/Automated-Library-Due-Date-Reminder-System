@@ -6,9 +6,10 @@
 ?>
 
 <html>
-	<head>
+<head>
 		<title>Update copies</title>
-		<link rel="stylesheet" type="text/css" href="../css/global_styles.css" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" type="text/css" href="../css/theme.css" />
 		<link rel="stylesheet" type="text/css" href="../css/form_styles.css" />
 		<link rel="stylesheet" href="css/update_copies_style.css">
 	</head>

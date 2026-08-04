@@ -9,13 +9,14 @@
 <html>
 	<head>
 		<title>Pending Registrations</title>
-		<link rel="stylesheet" type="text/css" href="../css/global_styles.css">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" type="text/css" href="../css/theme.css">
 		<link rel="stylesheet" type="text/css" href="../css/custom_checkbox_style.css">
 		<link rel="stylesheet" type="text/css" href="css/pending_registrations_style.css">
 	</head>
 	<body>
 		<?php
-			$query = $con->prepare("SELECT username, name, email, balance FROM pending_registrations");
+$query = $con->prepare("SELECT username, role, name, email FROM pending_registrations");
 			$query->execute();
 			$result = $query->get_result();
 			$rows = mysqli_num_rows($result);
@@ -31,10 +32,10 @@
 				echo "<table width='100%' cellpadding=10 cellspacing=10>
 						<tr>
 							<th></th>
-							<th>Username<hr></th>
+							<th>Assigned ID<hr></th>
+							<th>Role<hr></th>
 							<th>Name<hr></th>
 							<th>Email<hr></th>
-							<th>Balance<hr></th>
 						</tr>";
 				for($i=0; $i<$rows; $i++)
 				{
@@ -46,10 +47,11 @@
 								<div class='control__indicator'></div>
 							</label>
 						</td>";
-					$j;
-					for($j=0; $j<3; $j++)
-						echo "<td>".$row[$j]."</td>";
-					echo "<td>$".$row[$j]."</td>";
+					// Swap columns: username(ID), role, name, email
+					echo "<td>".htmlspecialchars($row[0])."</td>";
+					echo "<td>".htmlspecialchars($row[1])."</td>";
+					echo "<td>".htmlspecialchars($row[2])."</td>";
+					echo "<td>".htmlspecialchars($row[3])."</td>";
 					echo "</tr>";
 				}
 				echo "</table><br /><br />";
@@ -73,15 +75,26 @@
 						$query->execute();
 						$row = mysqli_fetch_array($query->get_result());
 						
-						$query = $con->prepare("INSERT INTO member(username, password, name, email, phone, balance) VALUES(?, ?, ?, ?, ?, ?);");
-						$query->bind_param("sssssd", $username, $row['password'], $row['name'], $row['email'], $row['phone'], $row['balance']);
+						$query = $con->prepare("INSERT INTO member(username, role, password, name, email, phone) VALUES(?, ?, ?, ?, ?, ?);");
+						$query->bind_param("ssssss", $username, $row['role'], $row['password'], $row['name'], $row['email'], $row['phone']);
 						if(!$query->execute()) {
 							error_log("Failed to insert new member: " . $con->error);
 							echo error_without_field("ERROR: Couldn't insert values. Please check logs.");
 						}
-						$members++;
+
+// Mark the ID as used in the ID pool
+						$query = $con->prepare("UPDATE id_pool SET status = 'used' WHERE id = ?;");
+						$query->bind_param("s", $username);
+						$query->execute();
+
+						// Clear any rate-limit attempts so the user can log in immediately
+						$query = $con->prepare("DELETE FROM auth_attempts WHERE identifier = ?;");
+						$query->bind_param("s", $username);
+						$query->execute();
+
+$members++;
 						
-						$to = $row[3];
+						$to = $row['email'];
 						$subject = "Library membership accepted";
 						$message = "Your membership has been accepted by the library. You can now issue books using your account.";
 						if(!sendEmail($to, $subject, $message)) {
@@ -114,6 +127,12 @@
 							error_log("Failed to delete pending registration: " . $con->error);
 							echo error_without_field("ERROR: Couldn't delete values. Please check logs.");
 						}
+
+						// Free the ID back to 'unused' in the pool
+						$query = $con->prepare("UPDATE id_pool SET status = 'unused' WHERE id = ?;");
+						$query->bind_param("s", $username);
+						$query->execute();
+
 						$requests++;
 						
 						$to = $email;

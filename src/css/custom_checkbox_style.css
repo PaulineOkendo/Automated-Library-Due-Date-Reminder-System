@@ -46,7 +46,7 @@
 	-webkit-animation: cd-bounce 0.3s;
 	-moz-animation: cd-bounce 0.3s;
 	animation: cd-bounce 0.3s;
-	background: #d75069;
+	background: var(--navy, #1B2A4A);
 }
 
 /* Disabled state */

@@ -8,7 +8,8 @@
 <html>
 	<head>
 		<title>Add book</title>
-		<link rel="stylesheet" type="text/css" href="../css/global_styles.css" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" type="text/css" href="../css/theme.css" />
 		<link rel="stylesheet" type="text/css" href="../css/form_styles.css" />
 		<link rel="stylesheet" href="css/insert_book_style.css">
 	</head>
@@ -45,10 +46,6 @@
 				</div>
 				
 				<div class="icon">
-					<input class="b-price" type="number" name="b_price" placeholder="Price" required />
-				</div>
-				
-				<div class="icon">
 					<input class="b-copies" type="number" name="b_copies" placeholder="Copies" required />
 				</div>
 				
@@ -68,8 +65,8 @@
 				echo error_with_field("A book with that ISBN already exists", "b_isbn");
 			else
 			{
-				$query = $con->prepare("INSERT INTO book VALUES(?, ?, ?, ?, ?, ?);");
-				$query->bind_param("ssssdd", $_POST['b_isbn'], $_POST['b_title'], $_POST['b_author'], $_POST['b_category'], $_POST['b_price'], $_POST['b_copies']);
+				$query = $con->prepare("INSERT INTO book VALUES(?, ?, ?, ?, ?);");
+				$query->bind_param("ssssd", $_POST['b_isbn'], $_POST['b_title'], $_POST['b_author'], $_POST['b_category'], $_POST['b_copies']);
 				
 				if(!$query->execute()) {
 					error_log("Failed to add new book: " . $con->error);

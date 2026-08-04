@@ -9,7 +9,8 @@
 <html>
 	<head>
 		<title>Pending Book Requests</title>
-		<link rel="stylesheet" type="text/css" href="../css/global_styles.css">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" type="text/css" href="../css/theme.css">
 		<link rel="stylesheet" type="text/css" href="../css/custom_checkbox_style.css">
 		<link rel="stylesheet" type="text/css" href="css/pending_book_requests_style.css">
 	</head>
@@ -68,7 +69,12 @@
 						$query = $con->prepare("SELECT member, book_isbn FROM pending_book_requests WHERE request_id = ?;");
 						$query->bind_param("d", $request_id);
 						$query->execute();
-						$resultRow = mysqli_fetch_array($query->get_result());
+						$reqResult = $query->get_result();
+						// Guard against double-submit: if the request was already
+						// granted (and deleted) in a previous submit, skip it.
+						if($reqResult->num_rows != 1)
+							continue;
+						$resultRow = mysqli_fetch_array($reqResult);
 						$member = $resultRow[0];
 						$isbn = $resultRow[1];
 						//Issue date
@@ -81,12 +87,20 @@
 						$borrowingPeriod = (int)$rowSettings['setting_value'];
 						//Calculate due date
 						$dueDate = date("Y-m-d", strtotime("+{$borrowingPeriod} days"));
-						// Save borrowing record
+// Save borrowing record
 						$query = $con->prepare("INSERT INTO book_issue_log(member, book_isbn, issue_date, due_date, return_date) VALUES(?, ?, ?, ?, NULL)");
 						$query->bind_param("ssss", $member, $isbn, $issueDate, $dueDate); 
 						if(!$query->execute()) {
 							error_log("Failed to issue book: " . $con->error);
 							echo error_without_field("ERROR: Couldn't issue book. Please check logs.");
+						} else {
+							// Remove the processed pending request so it cannot be granted again.
+							// (Previously handled by the removed `issue_book` trigger.)
+							$query = $con->prepare("DELETE FROM pending_book_requests WHERE request_id = ?;");
+							$query->bind_param("d", $request_id);
+							if(!$query->execute()) {
+								error_log("Failed to delete processed pending book request: " . $con->error);
+							}
 						}
 						$requests++;
 						

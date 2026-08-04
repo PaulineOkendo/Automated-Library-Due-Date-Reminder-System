@@ -1,38 +1,14 @@
-#allTheThings {
-  width: 90%;
-  max-width: 800px;
-  text-align: center;
-  margin: 8em auto;
-  font-size: 1.3rem;
-  color: #94aab0;
-  display: block;
+/* Landing page tweaks on top of theme.css */
+body {
+  background: var(--cream, #F5F0E6);
 }
 
-a{
-	color: #94aab0;
-	text-decoration: none;
+.hero {
+  background: linear-gradient(135deg, var(--navy, #1B2A4A) 0%, var(--navy-dark, #131F37) 100%);
 }
 
-#member{
-	display: inline-block;
-}
-
-#verticalLine {
-	display: inline-block;
-	margin-left: 20px;
-    border-left: solid #343642;
-}
-
-#librarian-link{
-	margin-left: 20px;
-}
-
-#member, #librarian
-{
-	transition: all .2s ease-in-out;
-}
-
-#member:hover, #librarian:hover
-{
-	transform: scale(1.1);
+/* Small screen niceties */
+@media (max-width: 600px) {
+  .hero h1 { font-size: 30px; }
+  .hero .hero-cta .btn { width: 100%; text-align: center; }
 }

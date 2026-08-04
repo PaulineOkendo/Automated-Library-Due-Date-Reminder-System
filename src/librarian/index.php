@@ -6,32 +6,40 @@
 ?>
 
 <html>
-	<head>
+<head>
 		<title>Librarian Login</title>
-		<link rel="stylesheet" type="text/css" href="../css/global_styles.css">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" type="text/css" href="../css/theme.css">
 		<link rel="stylesheet" type="text/css" href="../css/form_styles.css">
 		<link rel="stylesheet" type="text/css" href="css/index_style.css">
 	</head>
 	<body>
-		<form class="cd-form" method="POST" action="#">
-		
-		<legend>Librarian Login</legend>
-		
-			<div class="error-message" id="error-message">
-				<p id="error"></p>
+	<div class="auth-wrap">
+		<div class="auth-card">
+			<div class="auth-head">
+				<h2>Librarian Login</h2>
+				<p>Staff Portal</p>
 			</div>
-			
-			<div class="icon">
-				<input class="l-user" type="text" name="l_user" placeholder="Username" required />
+			<div class="auth-body">
+				<form class="cd-form" method="POST" action="#" style="margin:0; max-width:none; width:100%;">
+					
+					<div class="error-message" id="error-message">
+						<p id="error"></p>
+					</div>
+					
+					<div class="icon">
+						<input class="l-user" type="text" name="l_user" placeholder="Username" required />
+					</div>
+					
+					<div class="icon">
+						<input class="l-pass" type="password" name="l_pass" placeholder="Password" required />
+					</div>
+					
+					<input type="submit" value="Login" name="l_login"/>
+				</form>
 			</div>
-			
-			<div class="icon">
-				<input class="l-pass" type="password" name="l_pass" placeholder="Password" required />
-			</div>
-			
-			<input type="submit" value="Login" name="l_login"/>
-			
-		</form>
+		</div>
+	</div>
 	</body>
 	
 	<?php

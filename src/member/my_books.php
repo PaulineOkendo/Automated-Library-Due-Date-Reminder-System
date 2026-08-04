@@ -9,7 +9,8 @@
 <html>
 	<head>
 		<title>My books</title>
-		<link rel="stylesheet" type="text/css" href="../css/global_styles.css">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" type="text/css" href="../css/theme.css">
 		<link rel="stylesheet" type="text/css" href="../css/custom_checkbox_style.css">
 		<link rel="stylesheet" type="text/css" href="css/my_books_style.css">
 	</head>
@@ -72,6 +73,41 @@
 				echo "<input type='submit' name='b_return' value='Return selected books' />";
 				echo "</form>";
 			}
+
+			// Previously returned books
+			$query = $con->prepare("SELECT l.book_isbn, b.title, b.author, b.category, l.issue_date, l.due_date, l.return_date FROM book_issue_log l JOIN book b ON l.book_isbn = b.isbn WHERE l.member = ? AND l.return_date IS NOT NULL ORDER BY l.return_date DESC");
+			$query->bind_param("s", $_SESSION['username']);
+			$query->execute();
+			$retResult = $query->get_result();
+			if(mysqli_num_rows($retResult) == 0)
+				echo "<h2 align='center'>No returned books yet</h2>";
+			else
+			{
+				echo "<div class='cd-form returned-section'>";
+				echo "<legend>Previously Returned Books</legend>";
+				echo "<table width='100%' cellpadding='10' cellspacing='10'>
+						<tr>
+							<th>ISBN<hr></th>
+							<th>Title<hr></th>
+							<th>Author<hr></th>
+							<th>Category<hr></th>
+							<th>Due Date<hr></th>
+							<th>Returned On<hr></th>
+						</tr>";
+				while($retRow = mysqli_fetch_array($retResult))
+				{
+					echo "<tr>";
+					echo "<td>".htmlspecialchars($retRow[0])."</td>";
+					echo "<td>".htmlspecialchars($retRow[1])."</td>";
+					echo "<td>".htmlspecialchars($retRow[2])."</td>";
+					echo "<td>".htmlspecialchars($retRow[3])."</td>";
+					echo "<td>".htmlspecialchars($retRow[5])."</td>";
+					echo "<td>".htmlspecialchars($retRow[6])."</td>";
+					echo "</tr>";
+				}
+				echo "</table>";
+				echo "</div>";
+			}
 			
 			if(isset($_POST['b_return']))
 			{
@@ -81,15 +117,6 @@
 					if(isset($_POST['cb_book'.$i]))
 					{
 						$isbn_selected = $_POST['cb_book'.$i];
-						$query = $con->prepare("SELECT due_date FROM book_issue_log WHERE member = ? AND book_isbn = ? AND return_date IS NULL;");
-						$query->bind_param("ss", $_SESSION['username'], $isbn_selected);
-						$query->execute();
-						$due_date = mysqli_fetch_array($query->get_result())[0];
-						
-						$query = $con->prepare("SELECT DATEDIFF(CURRENT_DATE, ?);");
-						$query->bind_param("s", $due_date);
-						$query->execute();
-						$days = (int)mysqli_fetch_array($query->get_result())[0];
 						
 						$query = $con->prepare("UPDATE book_issue_log SET return_date = CURDATE() WHERE member = ? AND book_isbn = ? AND return_date IS NULL");
 						$query->bind_param("ss", $_SESSION['username'], $isbn_selected);
@@ -104,42 +131,16 @@
 						$query = $con->prepare("DELETE FROM notifications WHERE username = ? AND notification_type = 'Book Request'");
 						$query->bind_param("s", $_SESSION['username']);
 						$query->execute();
+						
 						// Add return notification
-						// echo "reached addNotification";
 						addNotification($con, $_SESSION['username'], "You have successfully returned your borrowed Book.", "Book Return");
 						
-						if($days > 0)
-						{
-							$penalty = 5*$days;
-							$query = $con->prepare("SELECT price FROM book WHERE isbn = ?;");
-							$query->bind_param("s", $isbn_selected);
-							$query->execute();
-							$price = mysqli_fetch_array($query->get_result())[0];
-							if($price < $penalty)
-								$penalty = $price;
-							$query = $con->prepare("UPDATE member SET balance = balance - ? WHERE username = ?;");
-							$query->bind_param("ds", $penalty, $_SESSION['username']);
-							$query->execute();
-							echo '<script>
-								document.getElementById("error").innerHTML += "A penalty of Rs. '.$penalty.' was charged for keeping book '.$isbn_selected.' for '.$days.' days after the due date.<br />";
-								document.getElementById("error-message").style.display = "block";
-							</script>';
-						}
 						$books++;
 					}
 				}
 				if($books > 0)
 				{
-					echo '<script>
-						document.getElementById("success-message").style.display = "block";
-					</script>';
-					$query = $con->prepare("SELECT balance FROM member WHERE username = ?;");
-					$query->bind_param("s", $_SESSION['username']);
-					$query->execute();
-					
-					$balance = (int)mysqli_fetch_array($query->get_result())[0];
-					if($balance < 0)
-						header("Location: ../logout.php");
+					echo success("Successfully returned selected book(s).");
 				}
 				else
 					echo error_without_field("Please select a book to return");

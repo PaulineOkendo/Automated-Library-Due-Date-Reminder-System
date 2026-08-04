@@ -7,37 +7,25 @@
 <html>
 	<head>
 		<title>Welcome</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" type="text/css" href="../css/theme.css" />
 		<link rel="stylesheet" type="text/css" href="css/home_style.css" />
 	</head>
 	<body>
-		<div id="allTheThings">
-			<a href="pending_registrations.php">
-				<input type="button" value="Pending registrations" />
-			</a><br />
-			<a href="pending_book_requests.php">
-				<input type="button" value="Pending book requests" />
-			</a><br />
-			<a href="insert_book.php">
-				<input type="button" value="Add a new book" />
-			</a><br />
-			<a href="update_copies.php">
-				<input type="button" value="Update copies of a book" />
-			</a><br />
-			<a href="update_balance.php">
-				<input type="button" value="Update balance of a member" />
-			</a><br />
-			<a href="due_handler.php">
-				<input type="button" value="Reminders for today" />
-			</a><br /><br />
-			<a href="overdue_books.php">
-				<input type="button" value="View overdue books" />
-			</a><br /><br />
-			<a href="borrowing_history.php">
-				<input type="button" value="Borrowing History" />
-            </a><br /><br />
-			<a href="due_date_reports.php">
-				<input type="button" value="Due Date Reports" />
-            </a><br /><br /> 
+		<div class="dashboard">
+			<h1 class="dashboard-title">Librarian Dashboard</h1>
+			<p class="dashboard-subtitle">Manage registrations, book requests, and the collection.</p>
+			<div id="allTheThings">
+				<a href="pending_registrations.php" class="btn btn--primary btn--block">Pending registrations</a>
+				<a href="pending_book_requests.php" class="btn btn--primary btn--block">Pending book requests</a>
+				<a href="insert_book.php" class="btn btn--secondary btn--block">Add a new book</a>
+				<a href="update_copies.php" class="btn btn--secondary btn--block">Update copies of a book</a>
+				<a href="due_handler.php" class="btn btn--brown btn--block">Reminders for today</a>
+				<a href="overdue_books.php" class="btn btn--brown btn--block">View overdue books</a>
+				<a href="borrowing_history.php" class="btn btn--brown btn--block">Borrowing History</a>
+				<a href="book_returns.php" class="btn btn--secondary btn--block">Manage Book Returns</a>
+				<a href="due_date_reports.php" class="btn btn--brown btn--block">Due Date Reports</a>
+			</div>
 		</div>
 	</body>
 </html>

@@ -1,3 +1,5 @@
+/* Member header — themed with design tokens (theme.css loads first) */
+
 html * {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -10,69 +12,36 @@ html * {
 body {
     margin: 0;
     font-size: 100%;
-    font-family: "Open Sans", sans-serif;
-    background: #fff;
+    font-family: var(--font-body, "Inter", "Open Sans", sans-serif);
+    background: var(--cream, #F5F0E6);
 }
 
 img {
     max-width: 100%;
 }
 
-/* ================= HEADER ================= */
-
-header {
-    position: relative;
-    height: 80px;
-    background: #343642;
-}
-
-header::after {
-    content: "";
-    display: table;
-    clear: both;
-}
-
-header a {
-    text-decoration: none;
-}
-
 /* ================= LOGO ================= */
-
 #cd-logo {
-    float: left;
-    margin-left: 5%;
-    margin-top: 8px;
+    display: flex;
+    align-items: center;
 }
 
-#cd-logo img,
-#cd-logo p {
-    display: inline-block;
-    vertical-align: middle;
+#cd-logo .nav-logo img {
+    height: 40px;
 }
 
-#cd-logo p {
-    color: #d75069;
-    font-size: 2.2rem;
-    font-weight: bold;
-    margin-left: 10px;
-}
-
-/* ================= USER DROPDOWN ================= */
-
+/* ================= DROPDOWN ================= */
 .dropdown {
-    float: right;
     position: relative;
-    margin-top: 15px;
-    margin-right: 30px;
 }
 
 .dropbtn {
-    background-color: #d75069;
-    color: white;
-    border: none;
-    border-radius: 4px;
+    background-color: var(--navy-light, #2A3F6B);
+    color: var(--on-dark, #F5F0E6);
+    border: 1px solid rgba(245, 240, 230, 0.15);
+    border-radius: var(--radius-md, 8px);
 
-    width: 250px;
+    min-width: 250px;
     height: 50px;
 
     display: flex;
@@ -82,40 +51,39 @@ header a {
     padding: 0 15px;
 
     cursor: pointer;
-    font-size: 18px;
-    font-family: "Open Sans", sans-serif;
+    font-size: 15px;
+    font-family: var(--font-body, "Inter", "Open Sans", sans-serif);
 
-    transition: 0.3s;
+    transition: background 200ms ease;
 }
 
 .dropbtn:hover {
-    background-color: #d34060;
+    background-color: var(--maroon, #7A2E2E);
 }
 
 /* ================= USERNAME ================= */
-
 .user-name {
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.user-name i {
-    font-size: 28px;
-}
-
-#librarian-name {
-    margin: 0;
-    color: white;
-    font-size: 18px;
     font-weight: 600;
 }
 
-/* ================= BELL ================= */
+.role-badge {
+    background: var(--gold, #C9A227);
+    color: var(--navy, #1B2A4A);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-full, 999px);
+}
 
+/* ================= BELL ================= */
 .bell-area {
     position: relative;
-    font-size: 24px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
 }
 
 .badge {
@@ -123,7 +91,7 @@ header a {
     top: -8px;
     right: -10px;
 
-    background: red;
+    background: var(--maroon, #7A2E2E);
     color: white;
 
     border-radius: 50%;
@@ -138,7 +106,6 @@ header a {
 }
 
 /* ================= DROPDOWN MENU ================= */
-
 .dropdown-content {
     display: none;
 
@@ -152,7 +119,9 @@ header a {
 
     background: #f9f9f9;
 
-    box-shadow: 0 8px 16px rgba(0,0,0,.25);
+    box-shadow: 0 8px 16px rgba(27, 42, 74, 0.25);
+
+    border-radius: var(--radius-sm, 6px);
 
     z-index: 999;
 }
@@ -162,13 +131,13 @@ header a {
 
     padding: 12px 16px;
 
-    color: black;
+    color: var(--ink, #2B2B2B);
     text-decoration: none;
     font-size: 15px;
 }
 
 .dropdown-content a:hover {
-    background: #f1f1f1;
+    background: var(--cream, #F5F0E6);
 }
 
 .dropdown:hover .dropdown-content {
@@ -182,24 +151,9 @@ header a {
 }
 
 /* ================= MOBILE ================= */
-
 @media screen and (max-width:768px){
-
-    header{
-        height:70px;
-    }
-
     .dropbtn{
-        width:210px;
-        font-size:16px;
+        min-width: 210px;
+        font-size: 14px;
     }
-
-    #librarian-name{
-        font-size:16px;
-    }
-
-    .bell-area{
-        font-size:20px;
-    }
-
 }

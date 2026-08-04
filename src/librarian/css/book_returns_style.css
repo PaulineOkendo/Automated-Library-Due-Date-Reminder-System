@@ -1,0 +1,131 @@
+/* Book Returns page — themed */
+
+.cd-form {
+  width: 90%;
+  max-width: 1100px;
+  margin: 2em auto;
+  font-size: 1.3rem;
+  color: var(--ink-light, #555555);
+  display: block;
+  background: var(--white, #FFFFFF);
+  padding: var(--space-4, 24px);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(27, 42, 74, 0.12));
+}
+
+.cd-form::after {
+  clear: both;
+  content: "";
+  display: table;
+}
+
+.cd-form legend {
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  font-size: var(--fs-h2, 26px);
+  font-family: var(--font-heading, "Merriweather", serif);
+  color: var(--navy, #1B2A4A);
+  border-bottom: 2px solid var(--gold, #C9A227);
+  display: block;
+  width: 100%;
+}
+
+.cd-form table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cd-form table th {
+  font-family: var(--font-heading, "Merriweather", serif);
+  font-size: var(--fs-small, 13px);
+  color: var(--navy, #1B2A4A);
+  text-align: left;
+  padding: 8px 6px;
+}
+
+.cd-form table th hr {
+  border: none;
+  border-top: 1px solid var(--cream-dark, #ECE4D3);
+  margin: 6px 0 0;
+}
+
+.cd-form table td {
+  padding: 10px 6px;
+  border-top: 1px solid var(--cream-dark, #ECE4D3);
+  color: var(--ink, #2B2B2B);
+  font-size: 14px;
+}
+
+.cd-form table td small {
+  display: block;
+  color: var(--ink-light, #555555);
+  font-size: 12px;
+}
+
+.cd-form table tbody tr:hover {
+  background: var(--cream, #F5F0E6);
+}
+
+.cd-form input[type="submit"] {
+  border: none;
+  background: var(--maroon, #7A2E2E);
+  border-radius: var(--radius-md, 8px);
+  padding: 14px 24px;
+  color: var(--on-dark, #F5F0E6);
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-weight: bold;
+  font-size: 15px;
+  float: right;
+  cursor: pointer;
+  transition: background 200ms ease, transform 200ms ease;
+}
+
+.cd-form input[type="submit"]:hover {
+  background: var(--gold, #C9A227);
+  color: var(--navy, #1B2A4A);
+}
+
+.cd-form input[type="submit"]:active {
+  transform: scale(0.95);
+}
+
+.cd-form .error-message, .cd-form .success-message {
+  display: none;
+}
+
+.cd-form .error-message p {
+  background: var(--error, #B3261E);
+  color: #ffffff;
+  font-size: 1.4rem;
+  text-align: center;
+  border-radius: var(--radius-sm, 6px);
+  padding: 16px;
+}
+
+.cd-form .success-message p {
+  background: var(--success, #1E7A3C);
+  color: #ffffff;
+  font-size: 1.4rem;
+  text-align: center;
+  border-radius: var(--radius-sm, 6px);
+  padding: 16px;
+}
+
+/* Returned books section — distinct with gold top border */
+.returned-section {
+  margin-top: var(--space-5, 32px);
+  border-top: 3px solid var(--gold, #C9A227);
+}
+.returned-section legend {
+  color: var(--maroon, #7A2E2E);
+}
+.returned-section table th {
+  color: var(--maroon, #7A2E2E);
+}
+
+/* Responsive tweak */
+@media (max-width: 768px) {
+  .cd-form { width: 98%; padding: var(--space-3, 16px); }
+  .cd-form table th, .cd-form table td { padding: 6px 4px; font-size: 12px; }
+}
+

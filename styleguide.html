@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library — Style Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/css/theme.css">
+    <style>
+        .sg { max-width: 1100px; margin: 0 auto; padding: 48px 24px; }
+        .sg h1 { border-bottom: 3px solid var(--gold, #C9A227); padding-bottom: 12px; }
+        .sg-section { margin-bottom: 48px; }
+        .sg-section h2 { border-bottom: 1px solid var(--cream-dark, #ECE4D3); padding-bottom: 8px; }
+        .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+        .sg-swatch { border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-sm, 0 1px 3px rgba(27,42,74,0.12)); }
+        .sg-swatch .color { height: 90px; }
+        .sg-swatch .label { padding: 10px 12px; background: #fff; font-size: 13px; }
+        .sg-type { display: flex; align-items: baseline; gap: 24px; border-bottom: 1px solid var(--cream-dark, #ECE4D3); padding: 12px 0; }
+        .sg-type .demo { font-size: 13px; color: var(--ink-light, #555555); width: 80px; flex-shrink: 0; }
+        .sg-components { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+        .sg-demo-box { background: var(--cream, #F5F0E6); padding: 24px; border-radius: 8px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="sg">
+
+    <h1>Smart Library — UI Style Guide</h1>
+    <p class="tagline" style="color: var(--ink-light, #555);">Library-inspired scholarly design system. All colors, type, and components live in <code>src/css/theme.css</code> as CSS variables.</p>
+
+    <!-- COLORS -->
+    <div class="sg-section">
+        <h2>Colors</h2>
+        <div class="sg-grid">
+            <div class="sg-swatch">
+                <div class="color" style="background:#1B2A4A;"></div>
+                <div class="label"><strong>Primary — Navy</strong><br>#1B2A4A<br>Headers, nav, primary buttons</div>
+            </div>
+            <div class="sg-swatch">
+                <div class="color" style="background:#7A2E2E;"></div>
+                <div class="label"><strong>Secondary — Maroon</strong><br>#7A2E2E<br>Accents, active states, highlights</div>
+            </div>
+            <div class="sg-swatch">
+                <div class="color" style="background:#F5F0E6;"></div>
+                <div class="label"><strong>Neutral — Cream</strong><br>#F5F0E6<br>Page backgrounds</div>
+            </div>
+            <div class="sg-swatch">
+                <div class="color" style="background:#8B5E3C;"></div>
+                <div class="label"><strong>Accent — Brown</strong><br>#8B5E3C<br>Secondary buttons, borders, icons</div>
+            </div>
+            <div class="sg-swatch">
+                <div class="color" style="background:#C9A227;"></div>
+                <div class="label"><strong>Highlight — Gold</strong><br>#C9A227<br>CTAs, badges, hover, featured</div>
+            </div>
+            <div class="sg-swatch">
+                <div class="color" style="background:#2B2B2B;"></div>
+                <div class="label"><strong>Text</strong><br>#2B2B2B<br>Body text on light backgrounds</div>
+            </div>
+            <div class="sg-swatch">
+                <div class="color" style="background:#B3261E;"></div>
+                <div class="label"><strong>Error</strong><br>#B3261E<br>Inline validation (WCAG AA)</div>
+            </div>
+            <div class="sg-swatch">
+                <div class="color" style="background:#1E7A3C;"></div>
+                <div class="label"><strong>Success</strong><br>#1E7A3C<br>Success messages</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TYPOGRAPHY -->
+    <div class="sg-section">
+        <h2>Typography</h2>
+        <div class="sg-type">
+            <div class="demo">H1 · 34px</div>
+            <h1 style="margin:0;">The Scholar's Library</h1>
+        </div>
+        <div class="sg-type">
+            <div class="demo">H2 · 26px</div>
+            <h2 style="margin:0;">Browse the collection</h2>
+        </div>
+        <div class="sg-type">
+            <div class="demo">H3 · 19px</div>
+            <h3 style="margin:0;">Feature cards</h3>
+        </div>
+        <div class="sg-type">
+            <div class="demo">Body · 16px</div>
+            <p style="margin:0;">Inter, the clean sans-serif workhorse for forms and UI text.</p>
+        </div>
+        <div class="sg-type">
+            <div class="demo">Small · 13px</div>
+            <small>Labels, captions, footer meta</small>
+        </div>
+        <p><br><strong>Headings:</strong> Merriweather (serif) · <strong>Body:</strong> Inter (sans-serif)</p>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="sg-section">
+        <h2>Buttons</h2>
+        <div class="sg-demo-box">
+            <div class="sg-components">
+                <a href="#" class="btn btn--primary">Primary</a>
+                <a href="#" class="btn btn--secondary">Secondary</a>
+                <a href="#" class="btn btn--brown">Brown</a>
+                <a href="#" class="btn btn--gold">Gold</a>
+                <a href="#" class="btn btn--ghost">Ghost</a>
+                <a href="#" class="btn btn--ghost-light">Ghost Light</a>
+                <a href="#" class="btn btn--sm">Small</a>
+                <a href="#" class="btn btn--primary btn--block" style="max-width:220px;">Block</a>
+            </div>
+            <p style="margin:12px 0 0; font-size:13px; color:var(--ink-light, #555);">
+                Primary (navy) hovers to gold. Secondary (maroon) lightens. All transition 200ms.
+            </p>
+        </div>
+    </div>
+
+    <!-- CARDS / BADGES / ALERTS -->
+    <div class="sg-section">
+        <h2>Cards, Badges &amp; Alerts</h2>
+        <div class="sg-demo-box" style="display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start;">
+            <div class="card" style="max-width:260px;">
+                <h3>Card component</h3>
+                <p style="font-size:13px; color:var(--ink-light, #555);">White surface, soft shadow, hover lift. Used for panels and content containers.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; max-width:300px;">
+                <span class="badge badge--gold">Gold</span>
+                <span class="badge badge--maroon">Maroon</span>
+                <span class="badge badge--navy">Navy</span>
+                <span class="badge badge--brown">Brown</span>
+                <span class="badge badge--success">Success</span>
+                <span class="badge badge--error">Error</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; max-width:280px;">
+                <div class="alert alert--error" style="display:block;">Error alert (#B3261E)</div>
+                <div class="alert alert--success" style="display:block;">Success alert (#1E7A3C)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORMS -->
+    <div class="sg-section">
+        <h2>Form Inputs</h2>
+        <div class="sg-demo-box">
+            <div style="max-width:420px; display:flex; flex-direction:column; gap:16px;">
+                <div class="form-field">
+                    <label for="sg-user">Assigned ID</label>
+                    <input type="text" class="input" id="sg-user" placeholder="STU2024001">
+                </div>
+                <div class="form-field">
+                    <label for="sg-pass">Password</label>
+                    <input type="password" class="input" id="sg-pass" placeholder="••••••••">
+                </div>
+                <div class="form-field">
+                    <label for="sg-invalid">Invalid field</label>
+                    <input type="text" class="input is-error" id="sg-invalid" value="This ID is invalid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLES -->
+    <div class="sg-section">
+        <h2>Tables</h2>
+        <div class="sg-demo-box" style="background:#fff;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ISBN</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Copies</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>978-0451524935</td><td>1984</td><td>George Orwell</td><td>Fiction</td><td>3</td></tr>
+                    <tr><td>978-0060850524</td><td>Brave New World</td><td>Aldous Huxley</td><td>Fiction</td><td>5</td></tr>
+                    <tr><td>978-0141439563</td><td>Jane Eyre</td><td>Charlotte Brontë</td><td>Classics</td><td>2</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SPACING / RADII -->
+    <div class="sg-section">
+        <h2>Spacing &amp; Radii</h2>
+        <p><strong>Spacing scale:</strong> 4 / 8 / 16 / 24 / 32 / 48 / 64px (CSS: <code>--space-1</code> … <code>--space-7</code>)</p>
+        <p><strong>Radius:</strong> 6px (<code>--radius-sm</code>), 8px (<code>--radius-md</code>), 12px (<code>--radius-lg</code>), 999px (<code>--radius-full</code>)</p>
+        <p><strong>Shadows:</strong> <code>--shadow-sm / --shadow-md / --shadow-lg</code></p>
+        <p><strong>Transitions:</strong> 150ms (<code>--transition-fast</code>) and 200ms (<code>--transition-base</code>) ease</p>
+    </div>
+
+    <p style="color:var(--ink-light, #555); font-size:13px; margin-top:48px;">
+        To keep pages consistent, always pull colors/fonts from <code>src/css/theme.css</code> and reuse the component classes (<code>.btn</code>, <code>.card</code>, <code>.badge</code>, <code>.table</code>, <code>.input</code>, <code>.alert</code>, <code>.nav</code>). No one-off hex colors.
+    </p>
+
+</div>
+
+</body>
+</html>

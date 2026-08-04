@@ -1,4 +1,4 @@
-/*----------Global styles----------*/
+/*----------Global styles (themed)----------*/
 *, *::after, *::before {
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
@@ -6,12 +6,26 @@
 }
 
 html {
-  font-size: 62.5%;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-size: 1.8rem;
-  font-family: "Open Sans", sans-serif;
-  color: #2b3e51;
-  background-color: #ffffff;
+  font-size: var(--fs-body, 16px);
+  font-family: var(--font-body, "Inter", "Source Sans Pro", "Open Sans", sans-serif);
+  color: var(--ink, #2B2B2B);
+  background-color: var(--cream, #F5F0E6);
 }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading, "Merriweather", "Playfair Display", Georgia, serif);
+  color: var(--navy, #1B2A4A);
+  line-height: 1.25;
+}
+
+a {
+  color: var(--maroon, #7A2E2E);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+a:hover { color: var(--gold-dark, #A8851D); }
+

@@ -2,36 +2,57 @@
 
 class ReminderRules
 {
+    /**
+     * Configured reminder day offsets.
+     * Example: [5, 2, 0, -2, -5]  (before due date; negative = overdue)
+     */
+    private $reminderDays = [5, 2, 0];
+
+    public function __construct($reminderDays = null)
+    {
+        $configured = ($reminderDays ?? []);
+
+        if (!empty($configured)) {
+            $this->reminderDays = array_values(array_unique(
+                array_map('intval', $configured)
+            ));
+        }
+    }
+
     public function shouldSendReminder($daysLeft)
     {
-        // Send reminders:
-        // - 5 days before due
-        // - 2 days before due
-        // - Due today
-        // - Any overdue book
-        return in_array($daysLeft, [5, 2, 0]) || $daysLeft < 0;
+        // Send reminders at the configured day offsets
+        // (default: 5 and 2 days before due, and due today).
+        return in_array((int)$daysLeft, $this->reminderDays)
+            || (int)$daysLeft < min(0, min($this->reminderDays));
     }
 
     public function getReminderType($daysLeft)
     {
-        switch ($daysLeft) {
-
-            case 5:
-                return "5 Days Before Due";
-
-            case 2:
-                return "2 Days Before Due";
-
-            case 0:
-                return "Due Today";
-
-            default:
-                if ($daysLeft < 0) {
-                    return "Overdue";
-                }
-
-                return "No Reminder";
+        if ($daysLeft === 5 || (in_array(5, $this->reminderDays) && (int)$daysLeft === 5)) {
+            return "5 Days Before Due";
         }
+
+        if ($daysLeft === 2 || (in_array(2, $this->reminderDays) && (int)$daysLeft === 2)) {
+            return "2 Days Before Due";
+        }
+
+        if ($daysLeft === 0) {
+            return "Due Today";
+        }
+
+        if ($daysLeft < 0) {
+            return "Overdue";
+        }
+
+        // Handle any other configured positive offsets generically
+        foreach ($this->reminderDays as $offset) {
+            if ((int)$daysLeft === (int)$offset && (int)$offset > 0) {
+                return "{$offset} Days Before Due";
+            }
+        }
+
+        return "No Reminder";
     }
 
     public function generateMessage($book)

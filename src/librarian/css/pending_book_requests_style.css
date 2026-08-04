@@ -1,12 +1,16 @@
-/*----------Form styles----------*/
+/*----------Pending book requests styles (themed)----------*/
 .cd-form {
   width: 90%;
-  max-width: 600px;
-  margin: 4em auto;
+  max-width: 800px;
+  margin: 2em auto;
   font-size: 1.3rem;
-  color: #94aab0;
+  color: var(--ink-light, #555555);
   margin-bottom: 10px;
   display: block;
+  background: var(--white, #FFFFFF);
+  padding: var(--space-4, 24px);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(27, 42, 74, 0.12));
 }
 
 .cd-form::after {
@@ -18,11 +22,10 @@
 .cd-form legend {
   padding-bottom: 10px;
   margin-bottom: 20px;
-  font-size: 2rem;
-  border-bottom: 1px solid #ecf0f1;
-}
-
-.cd-form legend {
+  font-size: var(--fs-h2, 26px);
+  font-family: var(--font-heading, "Merriweather", serif);
+  color: var(--navy, #1B2A4A);
+  border-bottom: 2px solid var(--gold, #C9A227);
   display: block;
   width: 100%;
   -webkit-appearance: none;
@@ -32,14 +35,43 @@
   appearance: none;
 }
 
+.cd-form table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cd-form table th {
+  font-family: var(--font-heading, "Merriweather", serif);
+  font-size: var(--fs-label, 14px);
+  color: var(--navy, #1B2A4A);
+  text-align: left;
+  padding: 8px;
+}
+
+.cd-form table th hr {
+  border: none;
+  border-top: 1px solid var(--cream-dark, #ECE4D3);
+  margin: 6px 0 0;
+}
+
+.cd-form table td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--cream-dark, #ECE4D3);
+  color: var(--ink, #2B2B2B);
+}
+
+.cd-form table tbody tr:hover {
+  background: var(--cream, #F5F0E6);
+}
+
 .cd-form input[type="submit"] {
   border: none;
-  background: #d75069;
-  border-radius: .25em;
-  padding: 16px 20px;
-  color: #ffffff;
+  background: var(--navy, #1B2A4A);
+  border-radius: var(--radius-md, 8px);
+  padding: 12px 18px;
+  color: var(--on-dark, #F5F0E6);
   font-weight: bold;
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-body, "Inter", "Open Sans", sans-serif);
   cursor: pointer;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -48,15 +80,18 @@
   -ms-appearance: none;
   -o-appearance: none;
   appearance: none;
+  transition: background 200ms ease, transform 200ms ease;
 }
 
 .no-touch .cd-form input[type="submit"]:hover {
-  background: #42a2e1;
+  background: var(--gold, #C9A227);
+  color: var(--navy, #1B2A4A);
 }
 
 .cd-form input[type="submit"]:focus {
   outline: none;
-  background: #2b3e51;
+  background: var(--gold, #C9A227);
+  color: var(--navy, #1B2A4A);
 }
 
 .cd-form input[type="submit"]:active {
@@ -72,27 +107,27 @@
 }
 
 .cd-form .error-message p {
-  background: #e94b35;
+  background: var(--error, #B3261E);
   color: #ffffff;
   font-size: 1.4rem;
   text-align: center;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  border-radius: .25em;
+  border-radius: var(--radius-sm, 6px);
   padding: 16px;
 }
 
 .cd-form .success-message p {
-  background: #4caf50;
+  background: var(--success, #1E7A3C);
   color: #ffffff;
   font-size: 1.4rem;
   text-align: center;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  border-radius: .25em;
+  border-radius: var(--radius-sm, 6px);
   padding: 16px;
 }
 
 .cd-form .error-field {
-  border-color: #e94b35 !important;
+  border-color: var(--error, #B3261E) !important;
 }

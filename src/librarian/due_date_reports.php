@@ -60,7 +60,7 @@ $returned = mysqli_fetch_assoc($result)['returned'];
 */
 
 $sql = "
-    SELECT
+    SELECT DISTINCT
         bil.issue_id,
         bil.member,
         bil.book_isbn,
@@ -90,15 +90,20 @@ if (!$result) {
 
     <title>Due Date Reports</title>
 
+    <link rel="stylesheet" href="../css/theme.css">
     <link rel="stylesheet" href="home_style.css">
 
     <style>
         .report-container {
             padding: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
         .report-title {
             margin-bottom: 20px;
+            color: var(--navy, #1B2A4A);
+            font-family: var(--font-heading, Merriweather, serif);
         }
 
         .summary-cards {
@@ -109,22 +114,25 @@ if (!$result) {
         }
 
         .summary-card {
-            background: #ffffff;
+            background: var(--white, #ffffff);
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(27,42,74,0.12);
             text-align: center;
+            border-top: 4px solid var(--maroon, #7A2E2E);
         }
 
         .summary-card h3 {
             margin: 0;
             font-size: 16px;
+            color: var(--ink-light, #555555);
         }
 
         .summary-card p {
             font-size: 28px;
             font-weight: bold;
             margin: 10px 0 0;
+            color: var(--navy, #1B2A4A);
         }
 
         .report-actions {
@@ -137,23 +145,36 @@ if (!$result) {
             border-radius: 5px;
             cursor: pointer;
             margin-right: 8px;
+            background: var(--navy, #1B2A4A);
+            color: var(--on-dark, #F5F0E6);
+            font-weight: 600;
+            transition: background 200ms ease;
+        }
+
+        .report-actions button:hover {
+            background: var(--gold, #C9A227);
+            color: var(--navy, #1B2A4A);
         }
 
         .report-table {
             width: 100%;
             border-collapse: collapse;
-            background: #ffffff;
+            background: var(--white, #ffffff);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm, 0 1px 3px rgba(27,42,74,0.12));
         }
 
         .report-table th,
         .report-table td {
             padding: 12px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--cream-dark, #ECE4D3);
             text-align: left;
         }
 
         .report-table th {
-            background: #f2f2f2;
+            background: var(--navy, #1B2A4A);
+            color: var(--on-dark, #F5F0E6);
         }
 
         .status {
@@ -163,23 +184,23 @@ if (!$result) {
         }
 
         .overdue {
-            background: #ffd6d6;
-            color: #b00000;
+            background: #FBEAE9;
+            color: var(--error, #B3261E);
         }
 
         .due-today {
-            background: #fff0c2;
-            color: #8a5a00;
+            background: #FFF7DC;
+            color: var(--gold-dark, #A8851D);
         }
 
         .due-soon {
-            background: #dceeff;
-            color: #005b96;
+            background: #E7F0FA;
+            color: var(--navy, #1B2A4A);
         }
 
         .active {
-            background: #e1f5e1;
-            color: #187318;
+            background: #E7F4EC;
+            color: var(--success, #1E7A3C);
         }
 
         .returned {

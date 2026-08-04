@@ -1,7 +1,28 @@
 <?php
 
+/**
+ * Multichannel Reminder Engine
+ * ----------------------------
+ * Sends due-date reminders across Email, SMS, and In-App channels
+ * at the configured day offsets (default: 5, 2, 0 before due date).
+ *
+ * Safe to run via CLI/cron (plain-text output). When accessed in a
+ * browser, output is rendered as simple HTML diagnostics.
+ */
+
+// Detect CLI so we can print plain text instead of HTML.
+$isCli = (php_sapi_name() === 'cli');
+
+function engineOut($msg, $isCli) {
+    if ($isCli) {
+        echo strip_tags($msg) . PHP_EOL;
+    } else {
+        echo $msg . "<br>";
+    }
+}
+
 // Database connection
-require "../db_connect.php";
+require __DIR__ . "/../db_connect.php";
 
 // Reminder Engine Classes
 require_once __DIR__ . "/reminder_service.php";
@@ -13,32 +34,35 @@ require_once __DIR__ . "/reminder_settings.php";
 
 // Create objects
 $service = new ReminderService($con);
-$rules = new ReminderRules();
-$gateway = new NotificationGateway();
-$logger = new ReminderLogger($con);
 $settings = new ReminderSettings($con);
+$rules   = new ReminderRules($settings->getReminderDays());
+$gateway = new NotificationGateway();
+$logger  = new ReminderLogger($con);
 
+
+// Per-channel toggles from DB
+$emailEnabled = $settings->emailEnabled();
+$smsEnabled   = $settings->smsEnabled();
+$inappEnabled = $settings->inAppEnabled();
 
 // Statistics
-$totalBooks = 0;
-
+$totalBooks   = 0;
 $emailSuccess = 0;
-$emailFailed = 0;
-
-$smsSuccess = 0;
-$smsFailed = 0;
-
+$emailFailed  = 0;
+$smsSuccess   = 0;
+$smsFailed    = 0;
 $inappSuccess = 0;
-$inappFailed = 0;
-
-$skipped = 0;
+$inappFailed  = 0;
+$skipped      = 0;
 
 
 // Load borrowed books
 $books = $service->getBorrowedBooks();
 
-
-echo "<h2>Reminder Engine Started</h2>";
+engineOut("<h2>Reminder Engine Started</h2>", $isCli);
+engineOut("Channels: Email=" . ($emailEnabled ? 'ON' : 'OFF')
+        . ", SMS=" . ($smsEnabled ? 'ON' : 'OFF')
+        . ", In-App=" . ($inappEnabled ? 'ON' : 'OFF'), $isCli);
 
 
 foreach ($books as $book)
@@ -47,13 +71,10 @@ foreach ($books as $book)
 
     $daysLeft = (int)$book['days_left'];
 
-    echo "<hr>";
-
-    echo "Member: {$book['member']}<br>";
-    echo "Days Left: {$daysLeft}<br>";
-    echo "Phone: " .
-         (!empty($book['phone']) ? $book['phone'] : 'No phone number') .
-         "<br>";
+    engineOut("<hr>", $isCli);
+    engineOut("Member: {$book['member']}", $isCli);
+    engineOut("Days Left: {$daysLeft}", $isCli);
+    engineOut("Phone: " . (!empty($book['phone']) ? $book['phone'] : 'No phone number'), $isCli);
 
 
     /*
@@ -61,10 +82,8 @@ foreach ($books as $book)
      */
     if (!$rules->shouldSendReminder($daysLeft))
     {
-        echo "Skipped because reminder rule does not match.<br>";
-
+        engineOut("Skipped because reminder rule does not match.", $isCli);
         $skipped++;
-
         continue;
     }
 
@@ -73,33 +92,27 @@ foreach ($books as $book)
      * GET REMINDER TYPE
      */
     $type = $rules->getReminderType($daysLeft);
-
-    echo "Reminder Type: {$type}<br>";
+    engineOut("Reminder Type: {$type}", $isCli);
 
 
     /*
      * CHECK WHETHER ALREADY SENT TODAY
-     *
-     * Keep this enabled during normal operation.
      */
     if ($logger->reminderAlreadySent($book['issue_id'], $type))
     {
-        echo "Skipped because reminder was already sent today.<br>";
-
+        engineOut("Skipped because reminder was already sent today.", $isCli);
         $skipped++;
-
         continue;
     }
 
 
-    echo "Proceeding to send reminder...<br>";
+    engineOut("Proceeding to send reminder...", $isCli);
 
 
     /*
      * MESSAGE
      */
     $subject = "Library Book Reminder";
-
     $message = $rules->generateMessage($book);
 
 
@@ -108,49 +121,31 @@ foreach ($books as $book)
      * EMAIL
      * ==========================
      */
-
-    $emailResult = false;
-
-    if (!empty($book['email']))
+    if ($emailEnabled)
     {
-        $emailResult = $gateway->sendEmail(
-            $book['email'],
-            $subject,
-            $message
-        );
-    }
+        $emailResult = false;
 
+        if (!empty($book['email']))
+        {
+            $emailResult = $gateway->sendEmail($book['email'], $subject, $message);
+        }
 
-    if ($emailResult)
-    {
-        $emailSuccess++;
-
-        $logger->logReminder(
-            $book['issue_id'],
-            $book['member'],
-            $type,
-            "Email",
-            "Success",
-            $message
-        );
-
-        echo "Email: SUCCESS<br>";
-
+        if ($emailResult)
+        {
+            $emailSuccess++;
+            $logger->logReminder($book['issue_id'], $book['member'], $type, "Email", "Success", $message);
+            engineOut("Email: SUCCESS", $isCli);
+        }
+        else
+        {
+            $emailFailed++;
+            $logger->logReminder($book['issue_id'], $book['member'], $type, "Email", "Failed", $message);
+            engineOut("Email: FAILED", $isCli);
+        }
     }
     else
     {
-        $emailFailed++;
-
-        $logger->logReminder(
-            $book['issue_id'],
-            $book['member'],
-            $type,
-            "Email",
-            "Failed",
-            $message
-        );
-
-        echo "Email: FAILED<br>";
+        engineOut("Email: DISABLED", $isCli);
     }
 
 
@@ -159,48 +154,31 @@ foreach ($books as $book)
      * SMS
      * ==========================
      */
-
-    $smsResult = false;
-
-    if (!empty($book['phone']))
+    if ($smsEnabled)
     {
-        $smsResult = $gateway->sendSMS(
-            $book['phone'],
-            $message
-        );
-    }
+        $smsResult = false;
 
+        if (!empty($book['phone']))
+        {
+            $smsResult = $gateway->sendSMS($book['phone'], $message);
+        }
 
-    if ($smsResult)
-    {
-        $smsSuccess++;
-
-        $logger->logReminder(
-            $book['issue_id'],
-            $book['member'],
-            $type,
-            "SMS",
-            "Success",
-            $message
-        );
-
-        echo "SMS: SUCCESS<br>";
-
+        if ($smsResult)
+        {
+            $smsSuccess++;
+            $logger->logReminder($book['issue_id'], $book['member'], $type, "SMS", "Success", $message);
+            engineOut("SMS: SUCCESS", $isCli);
+        }
+        else
+        {
+            $smsFailed++;
+            $logger->logReminder($book['issue_id'], $book['member'], $type, "SMS", "Failed", $message);
+            engineOut("SMS: FAILED", $isCli);
+        }
     }
     else
     {
-        $smsFailed++;
-
-        $logger->logReminder(
-            $book['issue_id'],
-            $book['member'],
-            $type,
-            "SMS",
-            "Failed",
-            $message
-        );
-
-        echo "SMS: FAILED<br>";
+        engineOut("SMS: DISABLED", $isCli);
     }
 
 
@@ -209,77 +187,38 @@ foreach ($books as $book)
      * IN-APP
      * ==========================
      */
-
-    $inappResult = $gateway->sendInAppNotification(
-        $book['member'],
-        $message
-    );
-
-
-    if ($inappResult)
+    if ($inappEnabled)
     {
-        $inappSuccess++;
+        $inappResult = $gateway->sendInAppNotification($book['member'], $message);
 
-        $logger->logReminder(
-            $book['issue_id'],
-            $book['member'],
-            $type,
-            "In-App",
-            "Success",
-            $message
-        );
-
-        echo "In-App: SUCCESS<br>";
-
+        if ($inappResult)
+        {
+            $inappSuccess++;
+            $logger->logReminder($book['issue_id'], $book['member'], $type, "In-App", "Success", $message);
+            engineOut("In-App: SUCCESS", $isCli);
+        }
+        else
+        {
+            $inappFailed++;
+            $logger->logReminder($book['issue_id'], $book['member'], $type, "In-App", "Failed", $message);
+            engineOut("In-App: FAILED", $isCli);
+        }
     }
     else
     {
-        $inappFailed++;
-
-        $logger->logReminder(
-            $book['issue_id'],
-            $book['member'],
-            $type,
-            "In-App",
-            "Failed",
-            $message
-        );
-
-        echo "In-App: FAILED<br>";
+        engineOut("In-App: DISABLED", $isCli);
     }
 }
 
 
-echo "<hr>";
+engineOut("<hr>", $isCli);
+engineOut("<h2>Reminder Engine Summary</h2>", $isCli);
+engineOut("Books Checked: {$totalBooks}", $isCli);
+engineOut("", $isCli);
+engineOut("<b>Email</b> — Success: {$emailSuccess}, Failed: {$emailFailed}", $isCli);
+engineOut("<b>SMS</b> — Success: {$smsSuccess}, Failed: {$smsFailed}", $isCli);
+engineOut("<b>In-App</b> — Success: {$inappSuccess}, Failed: {$inappFailed}", $isCli);
+engineOut("Skipped: {$skipped}", $isCli);
+engineOut("", $isCli);
+engineOut("<strong>Reminder Engine Completed Successfully.</strong>", $isCli);
 
-echo "<h2>Reminder Engine Summary</h2>";
-
-echo "Books Checked: {$totalBooks}<br>";
-
-echo "<br>";
-
-echo "<b>Email</b><br>";
-echo "Success: {$emailSuccess}<br>";
-echo "Failed: {$emailFailed}<br>";
-
-echo "<br>";
-
-echo "<b>SMS</b><br>";
-echo "Success: {$smsSuccess}<br>";
-echo "Failed: {$smsFailed}<br>";
-
-echo "<br>";
-
-echo "<b>In-App</b><br>";
-echo "Success: {$inappSuccess}<br>";
-echo "Failed: {$inappFailed}<br>";
-
-echo "<br>";
-
-echo "Skipped: {$skipped}<br>";
-
-echo "<br>";
-
-echo "<strong>Reminder Engine Completed Successfully.</strong>";
-
-?>
